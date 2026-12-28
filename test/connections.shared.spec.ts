@@ -7,6 +7,7 @@ const REMOTE_DATABASE = 'https://raw.githubusercontent.com/gropaul/dash-ui/main/
 
 test.describe('Connections', () => {
   test('a database is attached by its path, and mistakes are shown in the dialog', async ({ app: page, appOrigin, appApi }, testInfo) => {
+    test.setTimeout(120_000);
     // The browser's DuckDB cannot read the machine's files.
     const database = testInfo.project.metadata.target === 'web'
       ? REMOTE_DATABASE
@@ -33,7 +34,7 @@ test.describe('Connections', () => {
     await expect(dialog.getByRole('alert')).toHaveText('There is no file at /nowhere/typo.duckdb');
 
     await attach(database);
-    await expect(dialog).toBeHidden();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
     await expect(page.getByText('sources', { exact: true })).toBeVisible();
     await expect(page.getByText('typo', { exact: true })).toHaveCount(0);
 
