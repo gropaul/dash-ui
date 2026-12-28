@@ -24,6 +24,8 @@ export async function setChartColumn(page: Page, axis: ChartAxis, column: string
 
 /** Assert a bar chart is rendered (type "Bar" + an ECharts instance on screen). */
 export async function expectBarChartVisible(page: Page): Promise<void> {
+  // The config panel reopens on its Columns tab.
+  await page.getByRole('tab', { name: 'View' }).click();
   await expect(page.getByRole('combobox').filter({ hasText: 'Bar' })).toBeVisible();
   // ECharts tags its root node with this attribute once it has rendered.
   await expect(page.locator('[_echarts_instance_]')).toBeVisible();
