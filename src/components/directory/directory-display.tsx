@@ -3,7 +3,7 @@ import {Button} from "@/components/ui/button";
 import {ArrowLeft, Search} from "lucide-react";
 import {H5} from "@/components/ui/typography";
 import {Separator} from "@/components/ui/separator";
-import {DirectoryItem} from "@/components/export/hostfs-functions";
+import {DirectoryItem} from "@/components/export/directory-functions";
 import {useState} from "react";
 import {InputWithIcon} from "@/components/ui/input-with-icon";
 

@@ -1,5 +1,5 @@
 import {File, Folder} from "lucide-react";
-import {DirectoryItem} from "@/components/export/hostfs-functions";
+import {DirectoryItem} from "@/components/export/directory-functions";
 import {DirectoryDisplayMode} from "@/components/directory/directory-display";
 import {TooltipWrapper} from "@/components/ui/tooltip-wrapper";
 

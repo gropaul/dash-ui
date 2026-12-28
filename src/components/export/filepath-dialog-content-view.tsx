@@ -7,7 +7,7 @@ import {
     getDirectoryContent,
     getParentPath,
     splitPath
-} from "@/components/export/hostfs-functions";
+} from "@/components/export/directory-functions";
 import {Separator} from "@/components/ui/separator";
 import {Input} from "@/components/ui/input";
 import {Button} from "@/components/ui/button";

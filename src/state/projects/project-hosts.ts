@@ -167,9 +167,9 @@ class ServerProjects implements ProjectHost {
         const config = parseProjectConfig(text);
         let {id, name} = config;
         if (!id || !name) {
-            const folder = await this.connection.executeQuery(`SELECT file_name(pwd());`, false);
+            const folder = await this.connection.getWorkingDirectory().catch(() => ''); // extensions up to 0.4.1 cannot tell
             id ??= getRandomLowercaseId();
-            name ??= String(folder.rows[0]?.[0] ?? 'Project');
+            name ??= folder.split(/[\\/]/).filter(Boolean).at(-1) ?? 'Project';
             await this.connection.fileRequest('write-file', {path: PROJECT_CONFIG_FILE, content: projectConfigText(text, id, name), allow_override: true});
         }
         return [{id, name, folder: '', openedAt: Date.now()}];

@@ -136,17 +136,6 @@ export async function loadDuckDBDataSources(executeQuery: (query: string) => Pro
 }
 
 
-export async function getDuckDBCurrentPath(executeQuery: (query: string) => Promise<RelationData>): Promise<[string, string]> {
-    // get the root directory
-    const rootDirectoryQuery = `SELECT file_name(pwd()),pwd();`;
-    const rootDirectory = await executeQuery(rootDirectoryQuery);
-    const rootName = rootDirectory.rows[0][0];
-    const rootPath = rootDirectory.rows[0][1];
-
-    return [rootName, rootPath];
-}
-
-
 export type FileFormat = 'csv' | 'json' | 'parquet' | 'xlsx' | 'database';
 
 

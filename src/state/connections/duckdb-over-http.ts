@@ -72,12 +72,12 @@ export class DuckDBOverHttp implements DatabaseConnection {
         return true;
     }
 
-    async getStorageRoot(): Promise<string> {
+    private async getText(endpoint: 'dash-dir' | 'working-directory'): Promise<string> {
         const headers: Record<string, string> = {};
         if (this.config.useToken) {
             headers['X-API-Key'] = this.config.token!;
         }
-        const response = await fetch(this.config.url + "/api/dash-dir", {
+        const response = await fetch(`${this.config.url}/api/${endpoint}`, {
             method: 'GET',
             headers,
         });
@@ -85,10 +85,19 @@ export class DuckDBOverHttp implements DatabaseConnection {
         if (!response.ok) {
             throw new Error(await response.text());
         }
+        return response.text();
+    }
+
+    /** The absolute path the server resolves relative file names against. */
+    getWorkingDirectory(): Promise<string> {
+        return this.getText('working-directory');
+    }
+
+    async getStorageRoot(): Promise<string> {
         // A storage root is a prefix that file names are concatenated onto, so it has to end in a
         // separator. The extension returns its data directory bare, without one - and on Windows it
         // is backslash-separated.
-        const root = await response.text();
+        const root = await this.getText('dash-dir');
         return /[/\\]$/.test(root) ? root : root + '/';
     }
 
