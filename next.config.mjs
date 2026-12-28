@@ -11,6 +11,9 @@ const buildVersion = execSync('git rev-list --count HEAD').toString().trim();
 
 /** @type {import('next').NextConfig} */
 
+// The DuckDB extension embeds the build and is the engine itself, so its build leaves DuckDB WASM out.
+const emitDuckDBWasm = process.env.NEXT_PUBLIC_DASH_EXTENSION !== '1';
+
 const nextConfig = {
     transpilePackages: ['@duckdb/react-duckdb'],
     reactStrictMode: false,
@@ -59,7 +62,7 @@ const nextConfig = {
         config.module.rules.push({
             test: /@duckdb[\\/]duckdb-wasm[\\/]dist[\\/]duckdb-browser-.*\.worker\.js$/,
             type: 'asset/resource',
-            generator: {filename: 'static/wasm/[name].[contenthash][ext]'},
+            generator: {filename: 'static/wasm/[name].[contenthash][ext]', emit: emitDuckDBWasm},
         })
 
         config.module.rules.push({
@@ -67,6 +70,7 @@ const nextConfig = {
             type: "asset/resource",
             generator: {
                 filename: "static/wasm/[name].[contenthash][ext]",
+                emit: emitDuckDBWasm,
             },
         })
         return config;

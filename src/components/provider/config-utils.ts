@@ -1,7 +1,8 @@
-import {DBConnectionSpec, specToConnection} from "@/state/connections/configs";
+import {DBConnectionSpec, isEngineAvailable, specToConnection} from "@/state/connections/configs";
 import {DuckDBOverHttpConfig} from "@/state/connections/duckdb-over-http";
 import {DatabaseConnection} from "@/model/database-connection";
 import {XorDecrypt} from "@/lib/obfuscation";
+import {IS_EXTENSION_BUILD} from "@/platform/global-data";
 
 
 function parseConnectionParams(urlParams: URLSearchParams): DBConnectionSpec | undefined {
@@ -84,6 +85,7 @@ export async function getConnectionFromHistory(history: DBConnectionSpec[]): Pro
 
     // iterate over the history in reverse order to find the most recent working connection
     for (let i = history.length - 1; i >= 0; i--) {
+        if (!isEngineAvailable(history[i].type)) continue;
         const connection = specToConnection(history[i]);
         const state = await connection.initialise();
         if (state.state === 'connected') {
@@ -100,7 +102,12 @@ export async function findWorkingConnection(urlParams: URLSearchParams, history:
         return connection;
     }
 
-    return await getConnectionFromHistory(history);
+    const previous = await getConnectionFromHistory(history);
+    if (previous || !IS_EXTENSION_BUILD) {
+        return previous;
+    }
+    // a bookmarked page has no `?api=http`
+    return await getConnectionFromParams(new URLSearchParams({api: 'http'}));
 }
 
 export function tryToFindWorkingConnection(history: DBConnectionSpec[]): Promise<DatabaseConnection | undefined> {

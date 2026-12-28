@@ -3,9 +3,8 @@ import {CustomForm, FormDefinition} from "@/components/basics/input/custom-form"
 import {Tabs, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {validateUrl} from "@/platform/string-validation";
 import {ConnectionStringField} from "@/state/connections/duckdb-over-http/widgets";
-import {DBConnectionSpec, getDefaultSpec, specToConnection, typeToLabel} from "@/state/connections/configs";
+import {DBConnectionSpec, getDefaultSpec, isEngineAvailable, specToConnection, typeToLabel} from "@/state/connections/configs";
 import {DBConnectionType} from "@/components/basics/files/icon-factories";
-import {isElectron} from "@/platform/electron";
 import {Button} from "@/components/ui/button";
 import {AlertTriangle, Check, LoaderCircle, RefreshCcw} from "lucide-react";
 import {deepEqual} from "@/platform/object-utils";
@@ -333,8 +332,7 @@ export function ConnectionConfig({spec, onSpecChange, onSpecSave}: ConnectionCon
                     <Tabs value={spec.type} onValueChange={(v) => onTypeChange(v as DBConnectionType)}>
                         <TabsList className="w-full">
                             {Object.keys(FROM_DEFINITIONS)
-                                // Native DuckDB only exists in the desktop app; hide its tab in the browser.
-                                .filter((type) => type !== 'duckdb-native' || isElectron())
+                                .filter((type) => isEngineAvailable(type as DBConnectionType))
                                 .map((type) => (
                                 <TabsTrigger key={type} value={type} className="flex-1">
                                     {typeToLabel(type as DBConnectionType)}

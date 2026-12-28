@@ -5,8 +5,10 @@ import {DatabaseConnection} from "@/model/database-connection";
 import {
     DATABASE_CONNECTION_ID_DUCKDB_LOCAL,
     DATABASE_CONNECTION_ID_DUCKDB_NATIVE,
-    DATABASE_CONNECTION_ID_DUCKDB_WASM
+    DATABASE_CONNECTION_ID_DUCKDB_WASM,
+    IS_EXTENSION_BUILD
 } from "@/platform/global-data";
+import {isElectron} from "@/platform/electron";
 import {MdWasm, MdWasmConnectionConfig} from "@/state/connections/md-wasm";
 
 export type DatabaseConnectionType =
@@ -40,7 +42,20 @@ export interface DBConnectionSpec {
     config: DatabaseConfigMap[DatabaseConnectionType];
 }
 
-export function getDefaultSpec(type: DatabaseConnectionType = "duckdb-wasm"): DBConnectionSpec {
+/** Whether this build of the app can run the engine. */
+export function isEngineAvailable(type: DatabaseConnectionType): boolean {
+    switch (type) {
+        case "duckdb-over-http":
+            return true;
+        case "duckdb-native":
+            return isElectron();
+        case "duckdb-wasm":
+        case "duckdb-wasm-motherduck":
+            return !IS_EXTENSION_BUILD;
+    }
+}
+
+export function getDefaultSpec(type: DatabaseConnectionType = IS_EXTENSION_BUILD ? "duckdb-over-http" : "duckdb-wasm"): DBConnectionSpec {
     // console.log("getDefaultSpec", type);
     switch (type) {
         case "duckdb-over-http":
