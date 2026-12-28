@@ -11,3 +11,9 @@ export function getErrorMessage(error: unknown): Record<string, any> {
         message: error?.toString() || ""
     }
 }
+
+/** The text of an error for the user; DuckDB's own errors arrive as JSON. */
+export function getErrorText(error: unknown): string {
+    const text = error instanceof Error ? error.message : String(error);
+    return getErrorMessage({message: text}).exception_message ?? text;
+}

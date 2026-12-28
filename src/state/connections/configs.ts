@@ -50,8 +50,9 @@ export function isEngineAvailable(type: DatabaseConnectionType): boolean {
         case "duckdb-native":
             return isElectron();
         case "duckdb-wasm":
-        case "duckdb-wasm-motherduck":
             return !IS_EXTENSION_BUILD;
+        case "duckdb-wasm-motherduck":
+            return false; // not implemented yet
     }
 }
 

@@ -190,6 +190,8 @@ export const useInitState = createWithEqualityFn(persist<InitZustand>((set, get)
 
             // set the connection in the state
             await setDatabaseConnection(connection);
+            // the open project has to load again, on the new connection
+            useProjectsState.setState({currentProjectId: ''});
 
             get().loadProjectDatabase();
         },
@@ -199,8 +201,9 @@ export const useInitState = createWithEqualityFn(persist<InitZustand>((set, get)
             get().setStep('loading-projects');
             try {
                 await loadProjectsIntoStore();
-                get().checkForProjectToLoad();
+                await get().checkForProjectToLoad();
             } catch (e) {
+                get().setStep('complete');
                 logAndDisplayError('Failed to load the projects registry; continuing with the default project list', e);
             }
         },

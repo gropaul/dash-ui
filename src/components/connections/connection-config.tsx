@@ -240,7 +240,8 @@ export function ConnectionChecker({formData, type}: ConnectionCheckerProps) {
                 setMessage(status.message);
             }
         } finally {
-            await con.destroy();
+            // DuckDB WASM is a single instance, which the open project may be running on
+            if (type !== 'duckdb-wasm') await con.destroy();
         }
     }
 
