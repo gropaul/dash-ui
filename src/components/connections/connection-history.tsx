@@ -1,5 +1,5 @@
 import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from "@/components/ui/accordion";
-import {DBConnectionSpec, specToConnection, typeToLabel} from "@/state/connections/configs";
+import {DBConnectionSpec, isEngineAvailable, specToConnection, typeToLabel} from "@/state/connections/configs";
 import {DatabaseConnection} from "@/model/database-connection";
 import {useEffect, useState} from "react";
 import {DuckDBOverHttpConfig} from "@/state/connections/duckdb-over-http";
@@ -90,19 +90,20 @@ export interface ConnectionHistoryProps {
 
 
 export function ConnectionHistory(props: ConnectionHistoryProps) {
-    let history = useInitState(state => state.connectionHistory);
+    const history = useInitState(state => state.connectionHistory);
+    // the browser also remembers engines that an earlier version of Dash could run
+    const available = history.map((spec, index) => ({spec, index})).filter(({spec}) => isEngineAvailable(spec.type));
     const deleteConnectionFromHistory = useInitState(state => state.removeConnectionFromHistory);
-    const historyLength = history.length;
 
     return (
         <Accordion type="single" collapsible className="w-full border-t">
             <AccordionItem value="item-1">
                 <AccordionTrigger>
-                    Connection History ({historyLength})
+                    Connection History ({available.length})
                 </AccordionTrigger>
                 <AccordionContent className={'max-h-32 overflow-auto border-t p-0 m-0'}>
                     <div>
-                        {history.map((spec, index) => {
+                        {available.map(({spec, index}) => {
                             return (
                                 <DBConnectionPreview
                                     onClick={() => props.onSpecSelected(spec)}

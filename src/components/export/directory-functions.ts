@@ -1,4 +1,6 @@
 import {ConnectionsService} from "@/state/connections/connections-service";
+import {DuckDBOverHttp} from "@/state/connections/duckdb-over-http";
+import {formatValueForSql as lit} from "@/platform/sql-utils";
 
 
 export type DirectoryItemType = 'file' | 'directory';
@@ -78,11 +80,11 @@ export interface directoryItemFile extends DirectoryItem {
 }
 
 export async function getCurrentWorkingDirectory(): Promise<string> {
-    const query = "SELECT pwd();"
-
-    const result = await ConnectionsService.getInstance().executeQuery(query);
-
-    return result.rows[0][0];
+    const connection = ConnectionsService.getInstance().getDatabaseConnection();
+    if (!(connection instanceof DuckDBOverHttp)) {
+        throw new Error('Only a DuckDB server has a working directory.');
+    }
+    return connection.getWorkingDirectory();
 }
 
 export type OrderOption = 'name' | 'size' | 'lastModified';
@@ -100,13 +102,15 @@ function getOrderByClause(option: OrderOption) {
 }
 
 export async function getDirectoryContent(path: string, orderBy: OrderOption = 'lastModified'): Promise<DirectoryItem[]> {
+    // glob wildcards in the folder's own name stand for themselves
+    const folder = concatPaths(path, '').replace(/[*?[]/g, '[$&]');
     const query = `
-        SELECT absolute_path(path)      as path,
-               file_name(path)          as "name",
-               path_type(path)          as "type",
-               file_size(path)          as "size",
-               file_last_modified(path) as "lastModified"
-        FROM ls('${path}') ${getOrderByClause(orderBy)};
+        SELECT file as path, parse_filename(file) as "name", 'directory' as "type", NULL as "size", NULL as "lastModified"
+        FROM glob(${lit(folder + '*/')})
+        UNION ALL
+        SELECT filename, parse_filename(filename), 'file', size, last_modified
+        FROM read_blob(${lit(folder + '*')})
+        ${getOrderByClause(orderBy)};
     `
 
     const result = await ConnectionsService.getInstance().executeQuery(query);

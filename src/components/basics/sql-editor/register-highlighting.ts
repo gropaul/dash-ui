@@ -1,4 +1,5 @@
 import {Monaco} from "@monaco-editor/react";
+import type {editor, Position} from "monaco-editor";
 import {AstCache, AstHighlight, getOrComputeAst, offsetToMonacoPosition, walkAst} from "./register-ast-utils";
 import {useDatabaseState} from "@/state/database.state";
 import {binarySearchByName, normalizeIdentifier} from "@/components/basics/sql-editor/schema-utils";
@@ -28,7 +29,7 @@ function ensureHoverRegistered(monaco: Monaco): void {
     hoverRegistered = true;
 
     monaco.languages.registerHoverProvider('sql', {
-        provideHover: async (model, position) => {
+        provideHover: async (model: editor.ITextModel, position: Position) => {
             try {
                 const uri = model.uri.toString();
                 const sql = model.getValue();

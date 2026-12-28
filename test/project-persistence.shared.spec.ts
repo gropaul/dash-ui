@@ -27,6 +27,7 @@ test.describe('Project persistence', () => {
     await expectRowCount(page, 10);
 
     // Turn it into a bar chart of the single "range" column.
+    await page.getByRole('tab', { name: 'View' }).click();
     await selectResultView(page, 'Chart');
     await setChartColumn(page, 'X-Axis', 'range');
     await setChartColumn(page, 'Y-Axis', 'range');

@@ -6,7 +6,7 @@ import {Button} from "@/components/ui/button";
 import {ViewHeader} from "@/components/basics/basic-view/view-header";
 import {ViewPadding} from "@/components/ui/view-padding";
 import {SqlEditor} from "@/components/basics/sql-editor/sql-editor";
-import {AttachDatabaseDialog, DialogResult} from "@/components/connections/attach-database-dialog";
+import {AttachDatabaseDialog} from "@/components/connections/attach-database-dialog";
 import {TooltipWrapper} from "@/components/ui/tooltip-wrapper";
 import {ConnectionsService} from "@/state/connections/connections-service";
 import {DASH_INTERNAL_CATALOGS, SOURCES_FILE} from "@/platform/global-data";
@@ -17,7 +17,9 @@ import {initProjectSources} from "@/state/sources/replay-sources";
 import {useSourcesHealthState} from "@/state/sources/sources-health.state";
 import {SourceSession} from "@/state/sources/source-session";
 import {useDataSourcesState} from "@/state/data-sources.state";
-import {aliasFromPath, appendStatement, buildAttachStatement, parseAttach} from "@/state/sources/sources-manifest";
+import {appendStatement, parseAttach} from "@/state/sources/sources-manifest";
+import {attachSource} from "@/state/sources/attach-source";
+import {getErrorText} from "@/platform/error-handling";
 import {cn} from "@/lib/utils";
 import {isDebugMode} from "@/components/settings/about-content";
 
@@ -127,28 +129,13 @@ export function ConnectionsView() {
         }
     }, [fetchAttached]);
 
-    const addConnection = useCallback(async (result: DialogResult) => {
-        // URL / path only. Uploading a local .duckdb needs the provider's registerFileHandle path
-        // (a raw OPFS write isn't visible to DuckDB's VFS); that's a separate task.
-        const path = (result.url ?? "").trim();
-        if (!path) return;
-        setBusy(true);
-        try {
-            const connection = ConnectionsService.getInstance().getDatabaseConnection();
-            if (path.startsWith('http://') || path.startsWith('https://')) {
-                await connection.executeQuery("INSTALL httpfs;", false);
-                await connection.executeQuery("LOAD httpfs;", false);
-            }
-            const statement = buildAttachStatement(path, aliasFromPath(path), false);
-            await connection.executeQuery(statement, false);
-            // run directly rather than via the replay, so the ledger has to be told about it
-            SourceSession.instance().record(statement);
-            if (projectId) await setProjectSources(appendStatement(projectSources, statement));
-            await fetchAttached();
-            await useDataSourcesState.getState().refreshAllConnections();
-        } finally {
-            setBusy(false);
-        }
+    const addConnection = useCallback(async (path: string) => {
+        const statement = await attachSource(path);
+        // run directly rather than via the replay, so the ledger has to be told about it
+        SourceSession.instance().record(statement);
+        if (projectId && !projectSources.includes(statement)) await setProjectSources(appendStatement(projectSources, statement));
+        await fetchAttached();
+        await useDataSourcesState.getState().refreshAllConnections();
     }, [fetchAttached, projectId, projectSources, setProjectSources]);
 
     return (
@@ -202,7 +189,7 @@ export function ConnectionsView() {
                 )}
             </div>
 
-            <AttachDatabaseDialog isOpen={addOpen} onClose={() => setAddOpen(false)} onSubmit={addConnection}/>
+            <AttachDatabaseDialog isOpen={addOpen} onClose={() => setAddOpen(false)} onAttach={addConnection}/>
         </ViewPadding>
     );
 }
@@ -233,7 +220,7 @@ function ConnectionListItem({row}: { row: ConnectionRow }) {
         : <span className="h-2 w-2 rounded-full bg-red-500 shrink-0"/>;
     return (
         <div className="flex items-center gap-3 px-4 py-3 border-b last:border-b-0">
-            {row.error ? <TooltipWrapper message={row.error}>{dot}</TooltipWrapper> : dot}
+            {dot}
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                     <span className="font-mono text-sm truncate">{row.alias}</span>
@@ -241,11 +228,12 @@ function ConnectionListItem({row}: { row: ConnectionRow }) {
                         <span className="text-[10px] uppercase tracking-wide text-muted-foreground">read-only</span>}
                 </div>
                 <div className="text-xs text-muted-foreground font-mono truncate">
-                    {row.status === 'error' ? (row.path ?? 'could not attach') : (row.path ?? '')}
+                    {row.path ?? ''}
                 </div>
+                {row.error && <div className="text-xs text-destructive break-words">{getErrorText(row.error)}</div>}
             </div>
             <span className={cn("text-xs", row.status === 'attached' ? "text-muted-foreground" : "text-destructive")}>
-                {row.status === 'attached' ? 'attached' : 'missing'}
+                {row.status === 'attached' ? 'attached' : 'failed'}
             </span>
         </div>
     );

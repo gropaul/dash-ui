@@ -5,6 +5,8 @@
  * recognize round-trip verbatim (they're only editable in the SQL view).
  */
 
+import {formatValueForSql} from "@/platform/sql-utils";
+
 /** A recognized `ATTACH` statement, broken into the parts the list renders. */
 export interface ParsedAttach {
     path: string;
@@ -13,14 +15,14 @@ export interface ParsedAttach {
 }
 
 // ATTACH [IF NOT EXISTS] '<path>' AS <alias|"alias"> [(READ_ONLY | READ_WRITE)]
-const ATTACH_RE = /^\s*ATTACH\s+(?:IF\s+NOT\s+EXISTS\s+)?'([^']+)'\s+AS\s+"?([A-Za-z_][\w]*)"?\s*(\([^)]*\))?\s*;?\s*$/i;
+const ATTACH_RE = /^\s*ATTACH\s+(?:IF\s+NOT\s+EXISTS\s+)?'((?:[^']|'')+)'\s+AS\s+"?([A-Za-z_][\w]*)"?\s*(\([^)]*\))?\s*;?\s*$/i;
 
 /** Parse a single statement as an ATTACH; null if it isn't one we recognize. */
 export function parseAttach(statement: string): ParsedAttach | null {
     const m = ATTACH_RE.exec(statement);
     if (!m) return null;
     return {
-        path: m[1],
+        path: m[1].replace(/''/g, "'"),
         alias: m[2],
         readonly: /READ_ONLY/i.test(m[3] ?? ""),
     };
@@ -29,7 +31,7 @@ export function parseAttach(statement: string): ParsedAttach | null {
 /** Build an ATTACH statement for the manifest (uses IF NOT EXISTS so replay is idempotent). */
 export function buildAttachStatement(path: string, alias: string, readonly: boolean): string {
     const clause = readonly ? " (READ_ONLY)" : "";
-    return `ATTACH IF NOT EXISTS '${path}' AS ${alias}${clause};`;
+    return `ATTACH IF NOT EXISTS ${formatValueForSql(path)} AS ${alias}${clause};`;
 }
 
 /** Append a statement to an existing manifest, keeping a single trailing newline. */

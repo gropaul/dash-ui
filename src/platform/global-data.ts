@@ -6,6 +6,8 @@ export const LOADING_TIMER_OFFSET_MS = 150; // how long the query needs to run b
 
 
 export const ENABLE_AUTOLOAD_IN_DEBUG = false
+// The UI bundled in the DuckDB extension: its server is the engine, and the build has no DuckDB WASM.
+export const IS_EXTENSION_BUILD = process.env.NEXT_PUBLIC_DASH_EXTENSION === '1';
 export const DASH_DOMAIN = 'app.dash.builders'
 export const DASH_VIDEO_BASE_URL = 'https://qfsxxbgzapt0b2kj.public.blob.vercel-storage.com/videos/canvas'
 
@@ -54,7 +56,6 @@ export function getProjectCacheFileName(projectId: string): string {
 export const DATABASE_CONNECTION_ID_DUCKDB_WASM = 'duckdb-wasm';
 export const DATABASE_CONNECTION_ID_DUCKDB_LOCAL = 'duckdb-local';
 export const DATABASE_CONNECTION_ID_DUCKDB_NATIVE = 'duckdb-native';
-export const SOURCE_CONNECTION_ID_DUCKDB_FILE_SYSTEM = 'filesystem';
 export const MAIN_CONNECTION_ID = DATABASE_CONNECTION_ID_DUCKDB_LOCAL;
 
 

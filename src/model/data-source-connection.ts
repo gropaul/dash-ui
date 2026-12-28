@@ -4,7 +4,7 @@ import {TreeContextMenuFactory} from "@/components/basics/files/tree-explorer";
 import {ConnectionStatus} from "@/model/database-connection";
 import {ValueType} from "@/model/value-type";
 
-export type DataSourceConnectionType = 'duckdb-internal-databases' | 'duckdb-local-filesystem';
+export type DataSourceConnectionType = 'duckdb-internal-databases';
 export type DataSourceType = 'file' | 'relation';
 export type DataGroupType = 'folder' | 'database' | 'schema';
 

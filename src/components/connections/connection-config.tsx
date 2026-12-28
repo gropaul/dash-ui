@@ -3,12 +3,12 @@ import {CustomForm, FormDefinition} from "@/components/basics/input/custom-form"
 import {Tabs, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {validateUrl} from "@/platform/string-validation";
 import {ConnectionStringField} from "@/state/connections/duckdb-over-http/widgets";
-import {DBConnectionSpec, getDefaultSpec, specToConnection, typeToLabel} from "@/state/connections/configs";
+import {DBConnectionSpec, getDefaultSpec, isEngineAvailable, specToConnection, typeToLabel} from "@/state/connections/configs";
 import {DBConnectionType} from "@/components/basics/files/icon-factories";
-import {isElectron} from "@/platform/electron";
 import {Button} from "@/components/ui/button";
 import {AlertTriangle, Check, LoaderCircle, RefreshCcw} from "lucide-react";
 import {deepEqual} from "@/platform/object-utils";
+import {ConnectionsService} from "@/state/connections/connections-service";
 import {clearAllOPFS} from "@/state/connections/duckdb-wasm/duckdb-wasm-provider";
 
 
@@ -241,7 +241,10 @@ export function ConnectionChecker({formData, type}: ConnectionCheckerProps) {
                 setMessage(status.message);
             }
         } finally {
-            await con.destroy();
+            // DuckDB WASM is a single instance: destroying it would also stop the engine the app runs on
+            const connections = ConnectionsService.getInstance();
+            const inUse = connections.hasDatabaseConnection() && connections.getDatabaseConnection().type === type;
+            if (!inUse) await con.destroy();
         }
     }
 
@@ -333,8 +336,7 @@ export function ConnectionConfig({spec, onSpecChange, onSpecSave}: ConnectionCon
                     <Tabs value={spec.type} onValueChange={(v) => onTypeChange(v as DBConnectionType)}>
                         <TabsList className="w-full">
                             {Object.keys(FROM_DEFINITIONS)
-                                // Native DuckDB only exists in the desktop app; hide its tab in the browser.
-                                .filter((type) => type !== 'duckdb-native' || isElectron())
+                                .filter((type) => isEngineAvailable(type as DBConnectionType))
                                 .map((type) => (
                                 <TabsTrigger key={type} value={type} className="flex-1">
                                     {typeToLabel(type as DBConnectionType)}

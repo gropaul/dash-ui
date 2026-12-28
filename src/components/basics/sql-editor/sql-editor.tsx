@@ -2,7 +2,8 @@
 
 import React, {useEffect, useId, useRef} from "react";
 import {EditorButtonOverlay} from "@/components/basics/sql-editor/editor-button-overlay";
-import Editor, {Monaco} from "@monaco-editor/react";
+import type {Monaco} from "@monaco-editor/react";
+import {MonacoEditor} from "@/components/basics/sql-editor/monaco-editor";
 
 import {TaskExecutionState} from "@/model/relation-state";
 import {EditorButtonPanel} from "@/components/basics/sql-editor/editor-button-panel";
@@ -239,7 +240,7 @@ export function SqlEditor(
             )}
 
 
-            <Editor
+            <MonacoEditor
                 className={'nodrag'}
                 height={height}
                 width={width}

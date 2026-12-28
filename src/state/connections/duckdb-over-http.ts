@@ -72,12 +72,12 @@ export class DuckDBOverHttp implements DatabaseConnection {
         return true;
     }
 
-    async getStorageRoot(): Promise<string> {
+    private async getText(endpoint: 'dash-dir' | 'fs/cwd'): Promise<string> {
         const headers: Record<string, string> = {};
         if (this.config.useToken) {
             headers['X-API-Key'] = this.config.token!;
         }
-        const response = await fetch(this.config.url + "/api/dash-dir", {
+        const response = await fetch(`${this.config.url}/api/${endpoint}`, {
             method: 'GET',
             headers,
         });
@@ -85,10 +85,19 @@ export class DuckDBOverHttp implements DatabaseConnection {
         if (!response.ok) {
             throw new Error(await response.text());
         }
+        return response.text();
+    }
+
+    /** The absolute path the server resolves relative file names against. */
+    getWorkingDirectory(): Promise<string> {
+        return this.getText('fs/cwd');
+    }
+
+    async getStorageRoot(): Promise<string> {
         // A storage root is a prefix that file names are concatenated onto, so it has to end in a
         // separator. The extension returns its data directory bare, without one - and on Windows it
         // is backslash-separated.
-        const root = await response.text();
+        const root = await this.getText('dash-dir');
         return /[/\\]$/.test(root) ? root : root + '/';
     }
 
@@ -124,19 +133,20 @@ export class DuckDBOverHttp implements DatabaseConnection {
         }
     }
 
-    /** The server's file endpoints (`/api/write-file`, `/api/move-file`, …); paths are relative to its working directory. */
-    async fileRequest(endpoint: 'write-file' | 'move-file' | 'remove-file' | 'make-directory', body: Record<string, unknown>): Promise<void> {
+    /** The server's file endpoints (`/api/fs/write`, `/api/fs/move`, …); paths are relative to its working directory. */
+    async fileRequest(operation: 'write' | 'move' | 'remove' | 'mkdir', body: Record<string, unknown>): Promise<void> {
         const headers: Record<string, string> = {
             'Content-Type': 'application/json'
         };
         if (this.config.useToken) {
             headers['X-API-Key'] = this.config.token!;
         }
-        const response = await fetch(`${this.config.url}/api/${endpoint}`, {
-            method: 'POST',
-            body: JSON.stringify(body),
-            headers,
-        });
+        const send = (endpoint: string) =>
+            fetch(`${this.config.url}/api/${endpoint}`, {method: 'POST', body: JSON.stringify(body), headers});
+        let response = await send(`fs/${operation}`).catch(() => null);
+        // Extensions up to 0.4.1 only have `write-file`; their 404 has no CORS headers, so the fetch itself fails.
+        if (operation === 'write' && (!response || response.status === 404)) response = await send('write-file');
+        if (!response) throw new Error(`Could not reach ${this.config.url}`);
         if (!response.ok) {
             throw new Error(await response.text());
         }

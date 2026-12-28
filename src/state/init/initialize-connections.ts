@@ -7,7 +7,6 @@ import {DatabaseConnection} from "@/model/database-connection";
 import {ConnectionsService} from "@/state/connections/connections-service";
 import {useDataSourcesState} from "@/state/data-sources.state";
 import {getDuckDBInternalDatabase} from "@/state/data-source/duckdb-internal-databases";
-import {getDuckDBLocalFilesystem} from "@/state/data-source/duckdb-local-filesystem";
 import {useInitState} from "@/state/init.state";
 
 
@@ -69,11 +68,4 @@ export async function setDatabaseConnection(connection: DatabaseConnection): Pro
     // add the duckdb internal databases as data sources
     const duckdbInternalDatabases = await getDuckDBInternalDatabase(connection);
     await sourceState.addSourceConnection(duckdbInternalDatabases, true, true);
-    if (['duckdb-over-http'].includes(connection.type)) {
-        // currently, hostfs is not working on duckdb 1.4
-        const fileSystemOverDuckdb = await getDuckDBLocalFilesystem();
-        await sourceState.addSourceConnection(fileSystemOverDuckdb, true, true);
-
-    }
-
 }
