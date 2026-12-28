@@ -170,7 +170,7 @@ class ServerProjects implements ProjectHost {
             const folder = await this.connection.getWorkingDirectory().catch(() => ''); // extensions up to 0.4.1 cannot tell
             id ??= getRandomLowercaseId();
             name ??= folder.split(/[\\/]/).filter(Boolean).at(-1) ?? 'Project';
-            await this.connection.fileRequest('write-file', {path: PROJECT_CONFIG_FILE, content: projectConfigText(text, id, name), allow_override: true});
+            await this.connection.fileRequest('write', {path: PROJECT_CONFIG_FILE, content: projectConfigText(text, id, name), allow_override: true});
         }
         return [{id, name, folder: '', openedAt: Date.now()}];
     }

@@ -29,10 +29,10 @@ export class ServerBackend implements WorkspaceBackend {
         return {files, dirs: []};
     }
 
-    write = (path: string, text: string) => this.run('write-file', {path, content: text, allow_override: true});
-    mkdir = (path: string) => this.run('make-directory', {path});
-    move = (from: string, to: string) => this.run('move-file', {from, to});
-    remove = (path: string) => this.run('remove-file', {path});
+    write = (path: string, text: string) => this.run('write', {path, content: text, allow_override: true});
+    mkdir = (path: string) => this.run('mkdir', {path});
+    move = (from: string, to: string) => this.run('move', {from, to});
+    remove = (path: string) => this.run('remove', {path});
 
     private run(endpoint: Parameters<DuckDBOverHttp['fileRequest']>[0], body: Record<string, unknown>): Promise<void> {
         const change = () => this.connection.fileRequest(endpoint, body);

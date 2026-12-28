@@ -20,7 +20,7 @@ import {useGUIState} from "@/state/gui.state";
 import {registerPendingEdits} from "@/state/workspace/pending-edits";
 
 if (IS_EXTENSION_BUILD) {
-    // copied into the build by scripts/copy-monaco.mjs; the other builds load the editor from the CDN
+    // copied into the build by scripts/copy-assets.mjs; the other builds load the editor from the CDN
     loader.config({paths: {vs: '/monaco/vs'}});
 }
 
