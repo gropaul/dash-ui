@@ -12,6 +12,8 @@ export type StorageMode = 'opfs' | 'memory';
  * DuckDB WASM's builds, served by the site itself (webpack copies them into the build with a content hash, so they can
  * be cached for good): from a CDN, a cold load waits on its 34 MB download. next.config.mjs copies the .wasm files and
  * the worker scripts as they are.
+ *
+ * Without the multithreaded build (`coi`): the dash extension, as published for it, does not load there.
  */
 function duckdbBundles(): DuckDBBundles {
     // Next makes these URLs relative to the page; the worker, started from a blob URL, needs them whole.
@@ -24,11 +26,6 @@ function duckdbBundles(): DuckDBBundles {
         eh: {
             mainModule: whole(new URL('@duckdb/duckdb-wasm/dist/duckdb-eh.wasm', import.meta.url)),
             mainWorker: whole(new URL('@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js', import.meta.url)),
-        },
-        coi: {
-            mainModule: whole(new URL('@duckdb/duckdb-wasm/dist/duckdb-coi.wasm', import.meta.url)),
-            mainWorker: whole(new URL('@duckdb/duckdb-wasm/dist/duckdb-browser-coi.worker.js', import.meta.url)),
-            pthreadWorker: whole(new URL('@duckdb/duckdb-wasm/dist/duckdb-browser-coi.pthread.worker.js', import.meta.url)),
         },
     };
 }
