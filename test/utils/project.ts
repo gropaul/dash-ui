@@ -21,7 +21,8 @@ export interface QueryContext {
  */
 export async function createProject(page: Page, name: string): Promise<void> {
   if (test.info().project.metadata.target === 'http') {
-    await page.getByRole('button', { name: 'project', exact: true }).click();
+    // The folder's name; extensions up to 0.4.1 cannot tell it, and the app shows "Project".
+    await page.getByRole('button', { name: /^project$/i }).click();
     await expect(page).toHaveURL(/\/projects\/[^/]+\/workspace$/, { timeout: 45_000 });
     await page.getByRole('button', { name: 'Switch project' }).click();
     await page.getByRole('menuitem', { name: 'Edit project' }).click();
