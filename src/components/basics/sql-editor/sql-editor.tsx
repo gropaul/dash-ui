@@ -2,8 +2,8 @@
 
 import React, {useEffect, useId, useRef} from "react";
 import {EditorButtonOverlay} from "@/components/basics/sql-editor/editor-button-overlay";
-import dynamic from "next/dynamic";
-import {loader, Monaco} from "@monaco-editor/react";
+import type {Monaco} from "@monaco-editor/react";
+import {MonacoEditor} from "@/components/basics/sql-editor/monaco-editor";
 
 import {TaskExecutionState} from "@/model/relation-state";
 import {EditorButtonPanel} from "@/components/basics/sql-editor/editor-button-panel";
@@ -19,14 +19,6 @@ import {SQL_EDITOR_CODE_CHANGE_DEBOUNCE_MS} from "@/platform/global-data";
 import {useMonacoState} from "@/state/monaco.state";
 import {useGUIState} from "@/state/gui.state";
 import {registerPendingEdits} from "@/state/workspace/pending-edits";
-
-const Editor = dynamic(async () => {
-    // The extension build bundles the editor, the other builds load it from the CDN.
-    if (process.env.NEXT_PUBLIC_DASH_EXTENSION === '1') {
-        loader.config({monaco: await import("./bundled-monaco")});
-    }
-    return (await import("@monaco-editor/react")).default;
-}, {ssr: false});
 
 export type SupportedLanguages = "sql" | "plaintext" | "markdown";
 
@@ -248,7 +240,7 @@ export function SqlEditor(
             )}
 
 
-            <Editor
+            <MonacoEditor
                 className={'nodrag'}
                 height={height}
                 width={width}

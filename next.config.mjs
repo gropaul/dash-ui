@@ -30,6 +30,8 @@ const nextConfig = {
         unoptimized: true,
     },
     env: {
+        // set in every build, so that the others drop the code for the extension
+        NEXT_PUBLIC_DASH_EXTENSION: process.env.NEXT_PUBLIC_DASH_EXTENSION ?? '',
         NEXT_PUBLIC_BASE_VERSION: baseVersion,
         NEXT_PUBLIC_BUILD_VERSION: buildVersion,
         NEXT_PUBLIC_COMMIT_HASH: commitHash,
