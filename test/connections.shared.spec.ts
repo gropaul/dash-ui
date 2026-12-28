@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from './fixtures';
 import { openApp, expectAppReady, createProject, goToConnections, waitForPersist } from './utils';
@@ -10,6 +11,11 @@ test.describe('Connections', () => {
     const database = testInfo.project.metadata.target === 'web'
       ? REMOTE_DATABASE
       : path.resolve('test/data/sources.duckdb');
+    let sameName = `${REMOTE_DATABASE}?copy`;
+    if (testInfo.project.metadata.target !== 'web') {
+      sameName = testInfo.outputPath('sources.duckdb');
+      fs.copyFileSync(database, sameName);
+    }
 
     await openApp(page, appOrigin, appApi);
     await createProject(page, 'E2E Connections');
@@ -32,8 +38,8 @@ test.describe('Connections', () => {
     await expect(page.getByText('typo', { exact: true })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Attach', exact: true }).click();
-    await attach(database);
-    await expect(dialog.getByRole('alert')).toHaveText('A database named "sources" is already attached');
+    await attach(sameName);
+    await expect(dialog.getByRole('alert')).toContainText('A database named "sources" is already attached');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
     await waitForPersist(page);

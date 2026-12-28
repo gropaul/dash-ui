@@ -133,7 +133,7 @@ export function ConnectionsView() {
         const statement = await attachSource(path);
         // run directly rather than via the replay, so the ledger has to be told about it
         SourceSession.instance().record(statement);
-        if (projectId) await setProjectSources(appendStatement(projectSources, statement));
+        if (projectId && !projectSources.includes(statement)) await setProjectSources(appendStatement(projectSources, statement));
         await fetchAttached();
         await useDataSourcesState.getState().refreshAllConnections();
     }, [fetchAttached, projectId, projectSources, setProjectSources]);

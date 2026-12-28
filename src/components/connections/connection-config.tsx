@@ -8,6 +8,7 @@ import {DBConnectionType} from "@/components/basics/files/icon-factories";
 import {Button} from "@/components/ui/button";
 import {AlertTriangle, Check, LoaderCircle, RefreshCcw} from "lucide-react";
 import {deepEqual} from "@/platform/object-utils";
+import {ConnectionsService} from "@/state/connections/connections-service";
 import {clearAllOPFS} from "@/state/connections/duckdb-wasm/duckdb-wasm-provider";
 
 
@@ -240,8 +241,10 @@ export function ConnectionChecker({formData, type}: ConnectionCheckerProps) {
                 setMessage(status.message);
             }
         } finally {
-            // DuckDB WASM is a single instance, which the open project may be running on
-            if (type !== 'duckdb-wasm') await con.destroy();
+            // DuckDB WASM is a single instance: destroying it would also stop the engine the app runs on
+            const connections = ConnectionsService.getInstance();
+            const inUse = connections.hasDatabaseConnection() && connections.getDatabaseConnection().type === type;
+            if (!inUse) await con.destroy();
         }
     }
 

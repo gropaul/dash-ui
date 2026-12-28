@@ -20,7 +20,9 @@ export async function attachSource(path: string): Promise<string> {
     }
     const sameName = await connection.executeQuery(
         `SELECT path FROM duckdb_databases() WHERE lower(database_name) = lower(${formatValueForSql(alias)});`, false);
-    if (sameName.rows.length > 0) throw new Error(`A database named "${alias}" is already attached`);
+    if (sameName.rows.length > 0 && sameName.rows[0][0] !== path) {
+        throw new Error(`A database named "${alias}" is already attached, from ${sameName.rows[0][0]}`);
+    }
 
     if (/^https?:/i.test(path)) {
         await connection.executeQuery("INSTALL httpfs;", false);

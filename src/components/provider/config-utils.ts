@@ -63,7 +63,7 @@ function parseConnectionParams(urlParams: URLSearchParams): DBConnectionSpec | u
 
 export async function getConnectionFromParams(urlParams: URLSearchParams): Promise<DatabaseConnection | undefined> {
     const connectionSpec = parseConnectionParams(urlParams);
-    if (!connectionSpec) {
+    if (!connectionSpec || !isEngineAvailable(connectionSpec.type)) {
         return undefined;
     }
 

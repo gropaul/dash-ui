@@ -203,7 +203,8 @@ export const useInitState = createWithEqualityFn(persist<InitZustand>((set, get)
                 await loadProjectsIntoStore();
                 await get().checkForProjectToLoad();
             } catch (e) {
-                get().setStep('complete');
+                // away from the URL's project, which is from the previous connection's list
+                get().navigateToProjectsList();
                 logAndDisplayError('Failed to load the projects registry; continuing with the default project list', e);
             }
         },

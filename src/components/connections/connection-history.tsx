@@ -1,5 +1,5 @@
 import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from "@/components/ui/accordion";
-import {DBConnectionSpec, specToConnection, typeToLabel} from "@/state/connections/configs";
+import {DBConnectionSpec, isEngineAvailable, specToConnection, typeToLabel} from "@/state/connections/configs";
 import {DatabaseConnection} from "@/model/database-connection";
 import {useEffect, useState} from "react";
 import {DuckDBOverHttpConfig} from "@/state/connections/duckdb-over-http";
@@ -90,9 +90,9 @@ export interface ConnectionHistoryProps {
 
 
 export function ConnectionHistory(props: ConnectionHistoryProps) {
-    let history = useInitState(state => state.connectionHistory);
+    const history = useInitState(state => state.connectionHistory);
     const deleteConnectionFromHistory = useInitState(state => state.removeConnectionFromHistory);
-    const historyLength = history.length;
+    const historyLength = history.filter((spec) => isEngineAvailable(spec.type)).length;
 
     return (
         <Accordion type="single" collapsible className="w-full border-t">
@@ -103,6 +103,7 @@ export function ConnectionHistory(props: ConnectionHistoryProps) {
                 <AccordionContent className={'max-h-32 overflow-auto border-t p-0 m-0'}>
                     <div>
                         {history.map((spec, index) => {
+                            if (!isEngineAvailable(spec.type)) return null;
                             return (
                                 <DBConnectionPreview
                                     onClick={() => props.onSpecSelected(spec)}
