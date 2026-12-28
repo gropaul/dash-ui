@@ -2,7 +2,8 @@
 
 import React, {useEffect, useId, useRef} from "react";
 import {EditorButtonOverlay} from "@/components/basics/sql-editor/editor-button-overlay";
-import Editor, {loader, Monaco} from "@monaco-editor/react";
+import dynamic from "next/dynamic";
+import {loader, Monaco} from "@monaco-editor/react";
 
 import {TaskExecutionState} from "@/model/relation-state";
 import {EditorButtonPanel} from "@/components/basics/sql-editor/editor-button-panel";
@@ -14,15 +15,18 @@ import {registerHotkeys} from "@/components/basics/sql-editor/register-hotkeys";
 import {registerFormatter} from "@/components/basics/sql-editor/register-formatter";
 import {registerHighlighting} from "@/components/basics/sql-editor/register-highlighting";
 import {registerCompletionDuckDB} from "@/components/basics/sql-editor/register-autocomplete";
-import {IS_EXTENSION_BUILD, SQL_EDITOR_CODE_CHANGE_DEBOUNCE_MS} from "@/platform/global-data";
+import {SQL_EDITOR_CODE_CHANGE_DEBOUNCE_MS} from "@/platform/global-data";
 import {useMonacoState} from "@/state/monaco.state";
 import {useGUIState} from "@/state/gui.state";
 import {registerPendingEdits} from "@/state/workspace/pending-edits";
 
-if (IS_EXTENSION_BUILD) {
-    // copied into the build by scripts/copy-assets.mjs; the other builds load the editor from the CDN
-    loader.config({paths: {vs: '/monaco/vs'}});
-}
+const Editor = dynamic(async () => {
+    // The extension build bundles the editor, the other builds load it from the CDN.
+    if (process.env.NEXT_PUBLIC_DASH_EXTENSION === '1') {
+        loader.config({monaco: await import("./bundled-monaco")});
+    }
+    return (await import("@monaco-editor/react")).default;
+}, {ssr: false});
 
 export type SupportedLanguages = "sql" | "plaintext" | "markdown";
 
